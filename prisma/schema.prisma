@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Directorate {
+  id          Int           @id @default(autoincrement())
+  name        String
+  address     String?
+  note        String?       // ✅ حقل الملاحظة
+  departments Department[]
+}
+
+model Department {
+  id            Int         @id @default(autoincrement())
+  name          String
+  directorateId Int
+  note          String?     // ✅ حقل الملاحظة
+  directorate   Directorate @relation(fields: [directorateId], references: [id])
+  divisions     Division[]
+}
+
+model Division {
+  id           Int        @id @default(autoincrement())
+  name         String
+  departmentId Int
+  note         String?    // ✅ حقل الملاحظة
+  department   Department @relation(fields: [departmentId], references: [id])
+  offices      Office[]
+}
+
+model Office {
+  id          Int       @id @default(autoincrement())
+  name        String
+  divisionId  Int?
+  note        String?   // ✅ حقل الملاحظة
+  division    Division? @relation(fields: [divisionId], references: [id])
+  employees   Employee[]
+}
+
+model Employee {
+  id        Int     @id @default(autoincrement())
+  name      String
+  position  String?
+  phone     String?
+  note      String?   // ✅ حقل الملاحظة
+  officeId  Int?
+  office    Office? @relation(fields: [officeId], references: [id])
+}
